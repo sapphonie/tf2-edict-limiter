@@ -15,7 +15,6 @@ float nextActionIn = 0.0;
 float nextForwardIn = 0.0;
 float nextCleanupIn = 0.0;
 bool isBlocking = false;
-int isWindows = 0;
 
 Handle g_hAttemptTimer = INVALID_HANDLE;
 Handle g_hHudMessage;
@@ -37,7 +36,7 @@ public Plugin myinfo =
     name        = "Edict Limiter",
     author      = "Poggu & https://sappho.io",
     description = "Prevents edict limit crashes",
-    version     = "3.1.1"
+    version     = "3.2.0"
 };
 
 public void OnMapEnd()
@@ -49,17 +48,13 @@ public void OnMapEnd()
     g_hAttemptTimer = INVALID_HANDLE;
 }
 
-/*
-    int     num_edicts;     // 0x1E4
-    int     max_edicts;     // 0x1E8 ??
-    int     free_edicts;    // 0x1EC ??? how many edicts in num_edicts are free, in use is num_edicts - free_edicts
-    edict_t   *edicts;      // Can array index now, edict_t is fixed
-*/
+// sv (CGameServer) fields, offsets from gamedata
+// free_edicts: how many edicts in num_edicts are free, in use is num_edicts - free_edicts
 Address sv;
 
-int OFFS_num_edicts     = 0x1E4;
-int OFFS_max_edicts     = 0x1E8;
-int OFFS_free_edicts    = 0x1EC;
+int OFFS_num_edicts;
+int OFFS_max_edicts;
+int OFFS_free_edicts;
 
 int GetSvOffs(int offs)
 {
@@ -127,23 +122,19 @@ void DoGameData()
 
 
     {
-        isWindows = hGameConf.GetOffset("WindowsOrLinux");
-        if(isWindows)
+        OFFS_num_edicts     = hGameConf.GetOffset("sv::num_edicts");
+        OFFS_max_edicts     = hGameConf.GetOffset("sv::max_edicts");
+        OFFS_free_edicts    = hGameConf.GetOffset("sv::free_edicts");
+        if (OFFS_num_edicts == -1 || OFFS_max_edicts == -1 || OFFS_free_edicts == -1)
         {
-            LogMessage("-> Running on Windows");
-            OFFS_num_edicts     = 0x1EC;
-            OFFS_max_edicts     = 0x1F0;
-            OFFS_free_edicts    = 0x1F4;
+            SetFailState("Failed to get sv offsets from gamedata.");
         }
     }
 
 
     // @sv - for sv.num_entities and other offsets
     {
-        if(isWindows)
-            sv = hGameConf.GetAddress("sv");
-        else
-            sv = hGameConf.GetMemSig("sv");
+        sv = hGameConf.GetAddress("sv");
         if (!sv)
         {
             SetFailState("Couldn't find sv.");

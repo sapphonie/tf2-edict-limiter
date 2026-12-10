@@ -113,10 +113,23 @@
                 "linux" "17"
             }
 
-            "WindowsOrLinux"
+            // fields of sv (CGameServer)
+            "sv::num_edicts"
             {
-                "windows" "1"
-                "linux" "0"
+                "windows" "492"
+                "linux" "484"
+            }
+
+            "sv::max_edicts"
+            {
+                "windows" "496"
+                "linux" "488"
+            }
+
+            "sv::free_edicts"
+            {
+                "windows" "500"
+                "linux" "492"
             }
         }
 
@@ -128,6 +141,10 @@
                 {
                     "signature" "sv"
                     "read" "10"
+                }
+                "linux"
+                {
+                    "signature" "sv"
                 }
             }
         }
