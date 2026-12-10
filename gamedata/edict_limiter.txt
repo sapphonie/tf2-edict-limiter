@@ -165,7 +165,7 @@
             "CTFPlayer::SpeakWeaponFire"
             {
                 "library"   "server"
-                "windows"   "\x55\x8B\xEC\x8B\x15\x2A\x2A\x2A\x2A\x81\xEC\x04\x01\x00\x00"
+                "windows"   "\x55\x8B\xEC\x8B\x45\x08\x81\xEC\x04\x01\x00\x00\x8B\x15\x2A\x2A\x2A\x2A\x56\x8B\xF1\x83\xF8\xFF"
                 "linux"     "@_ZN9CTFPlayer15SpeakWeaponFireEi"
             }
 
@@ -179,12 +179,12 @@
             {
                 // UpdateExpression is inlined as of 8826692
                 "library"   "server"
-                "windows"   "\x53\x8B\xDC\x83\xEC\x08\x83\xE4\xF0\x83\xC4\x04\x55\x8B\x6B\x04\x89\x6C\x24\x04\x8B\xEC\x81\xEC\x78\x02\x00\x00\x56\x57\x8B\xF9\x8B\x8F\xB0\x22\x00\x00"
+                "windows"   "\x53\x8B\xDC\x83\xEC\x08\x83\xE4\xF0\x83\xC4\x04\x55\x8B\x6B\x04\x89\x6C\x24\x04\x8B\xEC\x81\xEC\x68\x02\x00\x00\x56\x57\x8B\xF9\x8B\x8F\xB8\x22\x00\x00"
             }
             "CTFPlayer::CreateFeignDeathRagdoll"
             {
                 "library"   "server"
-                "windows"   "\x55\x8B\xEC\x83\xEC\x40\x53\x56\x57\x8B\xF9\x8B\x8F\x24\x24\x00\x00"
+                "windows"   "\x55\x8B\xEC\x83\xEC\x10\x56\x57\x8B\xF9\x8B\x97\x2C\x24\x00\x00"
                 "linux"     "@_ZN9CTFPlayer23CreateFeignDeathRagdollERK15CTakeDamageInfobbb"
             }
 
@@ -197,9 +197,10 @@
                 "linux"
                 {
                     // always try to alloc a new ent, regardless of FreeTime
-                    "offset"    "1D6h"
-                    "verify"    "\x77\x78"
-                    "patch"     "\x90\x90\x90\x90\x90\x90"
+                    "offset"    "218h"
+                    // jbe
+                    "verify"    "\x76\x56"
+                    "patch"     "\x90\x90"
                 }
                 "windows"
                 {
@@ -216,7 +217,7 @@
                 "windows"
                 {
                     "signature"     "CTFPlayer::TFPlayerThink"
-                    "offset"        "A40h"
+                    "offset"        "AE9h"
                     "verify"        "\x50\x6A\x02\x8B\xCF"
                     // fix the stack (pop previously pushed 104h to ecx) then patch JMP to end of expression update (InlinedExpressionUpdateEnd-(InlinedExpressionUpdateSkip+6))
                     "patch"         "\x59\xE9\x00\x00\x00\x00"
@@ -229,7 +230,7 @@
                     // location after the inlined call to UpdateExpression
                     // we only use this for getting the patch address and performing validation; it's not applied
                     "signature"     "CTFPlayer::TFPlayerThink"
-                    "offset"        "BA9h"
+                    "offset"        "C62h"
                     "verify"        "\x6A\x07\x8D"
                     "patch"         "\x00"
                 }
